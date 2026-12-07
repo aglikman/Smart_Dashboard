@@ -1,0 +1,10 @@
+CREATE TABLE workshops(id serial PRIMARY KEY,name text NOT NULL,branch text NOT NULL,starts_at text NOT NULL,capacity integer NOT NULL CHECK(capacity BETWEEN 1 AND 100));
+CREATE TABLE enrollments(id serial PRIMARY KEY,workshop_id integer NOT NULL REFERENCES workshops(id),parent text NOT NULL,child text NOT NULL,phone text NOT NULL DEFAULT '',price_cents integer NOT NULL CHECK(price_cents>=0));
+CREATE TABLE payments(id serial PRIMARY KEY,enrollment_id integer NOT NULL REFERENCES enrollments(id),amount_cents integer NOT NULL CHECK(amount_cents>0),method text NOT NULL,reference text NOT NULL UNIQUE,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE tasks(id serial PRIMARY KEY,title text NOT NULL,owner text NOT NULL DEFAULT '',due text NOT NULL DEFAULT '',done boolean NOT NULL DEFAULT false);
+CREATE TABLE audit(id serial PRIMARY KEY,action text NOT NULL,entity_id integer,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE sessions(token_hash text PRIMARY KEY,csrf text NOT NULL,authenticated boolean NOT NULL DEFAULT false,expires_at timestamptz NOT NULL DEFAULT now()+interval '8 hours');
+CREATE TABLE login_attempts(ip_hash text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX login_attempts_time ON login_attempts(created_at);
+CREATE TABLE backup_state(id integer PRIMARY KEY CHECK(id=1),revision integer NOT NULL DEFAULT 0,synced_revision integer NOT NULL DEFAULT -1,last_success timestamptz,last_error text,attempts integer NOT NULL DEFAULT 0);
+INSERT INTO backup_state(id) VALUES(1);

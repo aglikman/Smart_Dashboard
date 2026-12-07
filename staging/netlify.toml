@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = ".output/public"
+  functions = ".output/functions"
+[build.environment]
+  NODE_VERSION = "24"
+[functions]
+  node_bundler = "esbuild"
+[[redirects]]
+  from = "/staging"
+  to = "/staging/"
+  status = 301
+[[headers]]
+  for = "/staging/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
