@@ -12,3 +12,5 @@ node_modules/
 staging/.local/
 
 staging/*-preview.png
+
+staging/.output/

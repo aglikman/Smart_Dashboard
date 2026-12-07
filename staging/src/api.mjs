@@ -13,18 +13,18 @@ export function createHandler(pool,env,{backup=flushBackup}={}){return async(req
  let cookie;const respond=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff',...(cookie?{'Set-Cookie':cookie}:{})}});
  try{
  if(env('APP_ENV')!=='staging')return respond({error:'סביבת הבדיקות לא הוגדרה'},503);
- const url=new URL(req.url),path=url.pathname.replace(/^\/api/,'');
+ const url=new URL(req.url),path=url.pathname.replace(/^\/staging\/api/,'');
  if(path==='/health')return respond({environment:'staging'});
  if(path==='/backup/job'&&req.method==='POST'){
   const expected=env('BACKUP_JOB_TOKEN');const supplied=req.headers.get('authorization')||'';
   if(!expected||sha(supplied)!==sha('Bearer '+expected))throw new Problem('אין הרשאה',401);
   return respond(await backup(pool,env));
  }
- let token=(req.headers.get('cookie')||'').match(/(?:^|;\s*)gg_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+ let token=(req.headers.get('cookie')||'').match(/(?:^|;\s*)gg_staging_session=([a-f0-9]{64})(?:;|$)/)?.[1];
  let session=token?(await pool.query('SELECT * FROM sessions WHERE token_hash=$1 AND expires_at>now()',[sha(token)])).rows[0]:null;
  if(path==='/session'&&req.method==='GET'){
   if(!session){token=random();session={csrf:random(),authenticated:false};await pool.query('INSERT INTO sessions(token_hash,csrf) VALUES($1,$2)',[sha(token),session.csrf]);
-   cookie=`gg_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${url.protocol==='https:'?'; Secure':''}`;}
+   cookie=`gg_staging_session=${token}; HttpOnly; SameSite=Strict; Path=/staging/; Max-Age=28800${url.protocol==='https:'?'; Secure':''}`;}
   return respond({authenticated:session.authenticated,csrf:session.csrf,configured:!!env('ADMIN_PASSWORD_HASH')});
  }
  if(!session)throw new Problem('יש להתחבר למערכת',401);
@@ -39,10 +39,10 @@ export function createHandler(pool,env,{backup=flushBackup}={}){return async(req
   if(!allowed)throw new Problem('יותר מדי ניסיונות; נסו שוב בעוד חמש דקות',429);
   if(!verifyPassword(password,env('ADMIN_PASSWORD_HASH')||''))throw new Problem('פרטי כניסה לא תקינים',401);
   const newToken=random(),csrf=random();await tx(pool,async c=>{await c.query('DELETE FROM sessions WHERE token_hash=$1 OR expires_at<now()',[sha(token)]);await c.query('INSERT INTO sessions(token_hash,csrf,authenticated) VALUES($1,$2,true)',[sha(newToken),csrf]);});
-  cookie=`gg_session=${newToken}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${url.protocol==='https:'?'; Secure':''}`;return respond({csrf});
+  cookie=`gg_staging_session=${newToken}; HttpOnly; SameSite=Strict; Path=/staging/; Max-Age=28800${url.protocol==='https:'?'; Secure':''}`;return respond({csrf});
  }
  if(!session.authenticated)throw new Problem('יש להתחבר למערכת',401);
- if(path==='/logout'&&req.method==='POST'){await pool.query('DELETE FROM sessions WHERE token_hash=$1',[sha(token)]);cookie='gg_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';return respond({ok:true});}
+ if(path==='/logout'&&req.method==='POST'){await pool.query('DELETE FROM sessions WHERE token_hash=$1',[sha(token)]);cookie='gg_staging_session=; HttpOnly; SameSite=Strict; Path=/staging/; Max-Age=0';return respond({ok:true});}
  if(path==='/backup'&&req.method==='GET'){const state=(await pool.query('SELECT * FROM backup_state WHERE id=1')).rows[0];return respond({...state,configured:configured(env),sheet_url:env('GOOGLE_SHEET_ID')?`https://docs.google.com/spreadsheets/d/${env('GOOGLE_SHEET_ID')}/edit`:null});}
  if(path==='/backup/retry'&&req.method==='POST')return respond(await backup(pool,env));
  if(req.method==='GET'){

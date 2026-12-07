@@ -8,7 +8,7 @@ function retryGilGuliBackup() {
   if (!url || !/^https:\/\/[a-z0-9-]+\.netlify\.app\/?$/.test(url) || !token) {
     throw new Error('Set STAGING_URL to the exact preview HTTPS URL and BACKUP_JOB_TOKEN in Script properties.');
   }
-  var response = UrlFetchApp.fetch(url.replace(/\/$/, '') + '/api/backup/job', {
+  var response = UrlFetchApp.fetch(url.replace(/\/$/, '') + '/staging/api/backup/job', {
     method: 'post', headers: {Authorization: 'Bearer ' + token},
     contentType: 'application/json', payload: '{}', muteHttpExceptions: true
   });

@@ -7,7 +7,7 @@
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
-    "deploy:preview": "netlify deploy --site 60b5b3d5-a0bc-49a9-9ddb-76241d3b5580 --context deploy-preview --alias testing"
+    "deploy:preview": "netlify deploy --site 6bf16ba4-bd96-42e3-ad9d-5573d5f991fe --context deploy-preview --alias gilguli-testing"
   },
   "engines": {
     "node": ">=22"

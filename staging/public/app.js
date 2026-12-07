@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS'}).format(n/100),methods={card:'אשראי',buyme:'BuyMe',cash:'מזומן',transfer:'העברה'};
 let csrf='',logged=false,saveAction,branch='all',busy=false;
-async function api(path,method='GET',data){const r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:data?JSON.stringify(data):undefined});let body;try{body=await r.json()}catch{throw Error('השרת אינו זמין כרגע. יש לבדוק את הפריסה.')}if(!r.ok){if(r.status===401&&path!=='/login'){logged=false;$('#modal').close();$('#shell').hidden=true;$('#login').hidden=false;}throw Error(body.error||'הפעולה נכשלה')}return body;}
+async function api(path,method='GET',data){const r=await fetch('/staging/api'+path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:data?JSON.stringify(data):undefined});let body;try{body=await r.json()}catch{throw Error('השרת אינו זמין כרגע. יש לבדוק את הפריסה.')}if(!r.ok){if(r.status===401&&path!=='/login'){logged=false;$('#modal').close();$('#shell').hidden=true;$('#login').hidden=false;}throw Error(body.error||'הפעולה נכשלה')}return body;}
 function fail(e){$('#error').textContent=e.message;$('#error').hidden=false;}
 function field(n,l,type='text',extra=''){return `<label>${l}<input name="${n}" type="${type}" ${extra}></label>`}
 function select(n,l,options){return `<label>${l}<select name="${n}">${options.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select></label>`}
