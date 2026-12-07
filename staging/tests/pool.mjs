@@ -1,0 +1,2 @@
+// Serialize the embedded single-connection engine; deployed code uses a real pg.Pool.
+export function localPool(db){let tail=Promise.resolve();const lock=async()=>{let release;const next=new Promise(r=>release=r),prev=tail;tail=next;await prev;return release;};return {async query(q,p){const release=await lock();try{return await db.query(q,p);}finally{release();}},async connect(){const release=await lock();return {query:(q,p)=>db.query(q,p),release};}};}
